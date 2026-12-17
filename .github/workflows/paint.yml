@@ -1,0 +1,24 @@
+name: The Art of Commitment
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-paint
+  cancel-in-progress: false
+jobs:
+  paint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure artist
+        env:
+          ARTIST_EMAIL: ${{ vars.ARTIST_EMAIL }}
+        run: |
+          test -n "$ARTIST_EMAIL"
+          git config user.name "Dabitch"
+          git config user.email "$ARTIST_EMAIL"
+      - run: python3 paint.py
+      - run: git push
